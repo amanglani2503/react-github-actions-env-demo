@@ -1,0 +1,57 @@
+name: Environment and secrets demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_environment:
+        description: GitHub environment to use
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+
+jobs:
+  demonstrate:
+    runs-on: ubuntu-latest
+
+    # This connects the job to Settings > Environments.
+    # GitHub loads that environment's vars/secrets and applies its protection rules.
+    environment:
+      name: ${{ inputs.target_environment }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Show environment-scoped variables
+        env:
+          TARGET_ENV: ${{ inputs.target_environment }}
+          # Define API_BASE_URL separately inside each GitHub environment.
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          echo "Selected GitHub environment: $TARGET_ENV"
+          echo "Environment API URL (public config): $API_BASE_URL"
+
+      - name: Check secret availability without revealing it
+        env:
+          DEMO_DEPLOY_TOKEN: ${{ secrets.DEMO_DEPLOY_TOKEN }}
+        run: |
+          if [ -n "$DEMO_DEPLOY_TOKEN" ]; then
+            echo "DEMO_DEPLOY_TOKEN is configured."
+          else
+            echo "DEMO_DEPLOY_TOKEN is missing."
+          fi
+
+      - name: Build React with environment-specific public config
+        env:
+          VITE_APP_ENV: ${{ inputs.target_environment }}
+          VITE_API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          npm install
+          npm run build
+
+      - name: Explain the security boundary
+        run: |
+          echo "The demo secret was not passed to Vite."
+          echo "Never use VITE_* for secret values: they become browser-visible."

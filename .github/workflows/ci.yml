@@ -1,0 +1,38 @@
+name: React CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # Job-level env values are available to every step in this job.
+    env:
+      BUILD_LABEL: ci-build
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build React app
+        run: npm run build
+        env:
+          # These are PUBLIC values, so they are safe to embed in the app.
+          VITE_APP_ENV: ci
+          VITE_API_BASE_URL: https://api-ci.example.test
+
+      - name: Explain workflow env scope
+        run: |
+          echo "BUILD_LABEL is: $BUILD_LABEL"
+          echo "GitHub ref is: $GITHUB_REF"
+          echo "The VITE_ values were supplied only to the build step."

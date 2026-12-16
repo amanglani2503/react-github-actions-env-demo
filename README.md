@@ -36,12 +36,12 @@ Create an empty GitHub repository, then push this project:
 git init
 git add .
 git commit -m "Add React GitHub Actions environment demo"
-git branch -M main
+git branch -M master
 git remote add origin https://github.com/YOUR-USER/YOUR-REPO.git
-git push -u origin main
+git push -u origin master
 ```
 
-The `React CI` workflow runs on pushes to `main` and pull requests. It builds the app with public CI configuration.
+The `React CI` workflow runs on pushes to `master` and pull requests. It builds the app with public CI configuration.
 
 ## 3. Create GitHub repository environments
 
